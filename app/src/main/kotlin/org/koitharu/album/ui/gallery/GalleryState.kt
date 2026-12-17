@@ -13,6 +13,7 @@ data class GalleryState(
     val selectedItems: PersistentSet<Long>,
     val query: MediaQuery,
     val isRecycleBinEnabled: Boolean,
+    val isFolderHidden: Boolean,
 ) {
 
     constructor(
@@ -22,5 +23,6 @@ data class GalleryState(
         query = query,
         selectedItems = persistentSetOf(),
         isRecycleBinEnabled = Features.isRecycleBinSupported,
+        isFolderHidden = false,
     )
 }

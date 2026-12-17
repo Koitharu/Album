@@ -43,6 +43,11 @@ class SettingsRepository @Inject constructor(
             prefs[Keys.gridScale] ?: GRID_SCALE_DEFAULT
         }.distinctUntilChanged()
 
+    val foldersScale: Flow<Float>
+        get() = context.dataStore.data.map { prefs ->
+            prefs[Keys.foldersScale] ?: FOLDERS_SCALE_DEFAULT
+        }.distinctUntilChanged()
+
     val isRotationGestureEnabled: Flow<Boolean>
         get() = context.dataStore.data.map { prefs ->
             prefs[Keys.imageRotationGesture] ?: false
@@ -110,6 +115,12 @@ class SettingsRepository @Inject constructor(
     suspend fun setGridScale(scale: Float) {
         context.dataStore.edit { prefs ->
             prefs[Keys.gridScale] = scale
+        }
+    }
+
+    suspend fun setFoldersScale(scale: Float) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.foldersScale] = scale
         }
     }
 
@@ -206,6 +217,7 @@ class SettingsRepository @Inject constructor(
         val showVideos = stringPreferencesKey("videos")
         val muteVideoOnStart = booleanPreferencesKey("video_muted")
         val gridScale = floatPreferencesKey("grid_scale")
+        val foldersScale = floatPreferencesKey("folders_scale")
         val appTheme = stringPreferencesKey("app_theme")
         val viewerTheme = stringPreferencesKey("viewer_theme")
         val homeBanner = stringPreferencesKey("home_banner")
@@ -218,6 +230,7 @@ class SettingsRepository @Inject constructor(
     companion object {
 
         const val GRID_SCALE_DEFAULT = 2f
+        const val FOLDERS_SCALE_DEFAULT = 2f
 
         private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 

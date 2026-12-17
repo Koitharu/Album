@@ -1,6 +1,7 @@
 package org.koitharu.album.ui.gallery
 
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -138,6 +140,7 @@ fun BoxScope.Gallery(
 }
 
 @Composable
+context(gridItemScope: LazyGridItemScope)
 fun SharedTransitionScope.GalleryImageItem(
     image: AlbumItem.Image,
     isSelected: Boolean,
@@ -171,6 +174,7 @@ fun SharedTransitionScope.GalleryImageItem(
 }
 
 @Composable
+context(gridItemScope: LazyGridItemScope)
 fun SharedTransitionScope.GalleryVideoItem(
     image: AlbumItem.Video,
     isSelected: Boolean,
@@ -216,7 +220,7 @@ fun SharedTransitionScope.GalleryVideoItem(
 }
 
 @Composable
-fun GalleryItemPlaceholder() = Box(
+fun LazyGridItemScope.GalleryItemPlaceholder() = Box(
     modifier = Modifier
         .gridCell(isSelected = false)
         .background(MaterialTheme.colorScheme.surfaceContainer)
@@ -225,13 +229,20 @@ fun GalleryItemPlaceholder() = Box(
 }
 
 @Composable
-fun Modifier.gridCell(isSelected: Boolean): Modifier {
+context(gridItemScope: LazyGridItemScope)
+fun Modifier.gridCell(isSelected: Boolean): Modifier = with(gridItemScope) {
     val factor by animateFloatAsState(
         targetValue = if (isSelected) 1f else 0f,
         animationSpec = spring(),
     )
-    return fillMaxWidth()
+    fillMaxWidth()
         .aspectRatio(1f)
+        .animateItem(
+            placementSpec = spring(
+                dampingRatio = Spring.DampingRatioLowBouncy,
+                stiffness = Spring.StiffnessMediumLow
+            )
+        )
         .ifThen(factor >= 0.01f) {
             val checkmark = painterResource(R.drawable.ic_check_circle)
             val tint = LocalContentColor.current

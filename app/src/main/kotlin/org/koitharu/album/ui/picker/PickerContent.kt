@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
@@ -245,6 +246,7 @@ fun PickerContent(
 }
 
 @Composable
+context(gridItemScope: LazyGridItemScope)
 private fun GalleryImageItem(
     image: AlbumItem.Image,
     isSelected: Boolean,
@@ -272,6 +274,7 @@ private fun GalleryImageItem(
 }
 
 @Composable
+context(gridItemScope: LazyGridItemScope)
 private fun GalleryVideoItem(
     image: AlbumItem.Video,
     isSelected: Boolean,

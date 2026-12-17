@@ -143,7 +143,6 @@ sealed interface FolderItem {
         override val size: Int,
         @Serializable(with = UriSerializer::class)
         override val thumbnail: Uri,
-        val isHidden: Boolean,
     ) : FolderItem {
 
         @Stable

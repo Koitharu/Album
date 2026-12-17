@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import org.koitharu.album.model.MediaFolder
 import org.koitharu.album.repository.Features
@@ -15,6 +16,7 @@ import org.koitharu.album.repository.HiddenMediaRepository
 import org.koitharu.album.repository.SettingsRepository
 import org.koitharu.album.repository.mediastore.MediaStoreRepository
 import org.koitharu.album.ui.common.MviViewModel
+import org.koitharu.album.ui.folders.FoldersIntent.UpdateScale
 import javax.inject.Inject
 
 @HiltViewModel
@@ -26,19 +28,22 @@ class FoldersViewModel @Inject constructor(
 
     init {
         viewModelScope.launch(Dispatchers.Default) {
+            settingsRepository.foldersScale.collect { foldersScale ->
+                state.update { it.copy(scale = foldersScale) }
+            }
+        }
+        viewModelScope.launch(Dispatchers.Default) {
             combine(
                 repository.observeFolders(),
                 repository.observeFavoritesSize(),
                 hiddenMediaRepository.observeHiddenCount(),
                 settingsRepository.showAllDCIMFolders,
-                settingsRepository.hiddenFolders,
-            ) { list, favoritesCount, hiddenCount, showDCIM, hidden ->
+            ) { list, favoritesCount, hiddenCount, showDCIM ->
                 mapFolders(
                     list = list,
                     favoritesCount = favoritesCount,
                     hiddenCount = hiddenCount,
                     showDCIMFolders = showDCIM,
-                    hiddenBuckets = hidden,
                 )
             }.catch { e ->
                 state.update {
@@ -54,11 +59,11 @@ class FoldersViewModel @Inject constructor(
 
     override fun handleIntent(intent: FoldersIntent) {
         when (intent) {
-            is FoldersIntent.SetIsHidden -> viewModelScope.launch(Dispatchers.Default) {
-                settingsRepository.setFolderIsHidden(
-                    folderId = intent.folderId,
-                    isHidden = intent.isHidden,
-                )
+            is UpdateScale -> viewModelScope.launch(Dispatchers.Default) {
+                val newScale = state.updateAndGet {
+                    it.copy(scale = (it.scale * intent.factor).coerceIn(1f, 5f))
+                }.scale
+                settingsRepository.setFoldersScale(newScale)
             }
         }
     }
@@ -68,7 +73,6 @@ class FoldersViewModel @Inject constructor(
         favoritesCount: Int,
         hiddenCount: Int,
         showDCIMFolders: Boolean,
-        hiddenBuckets: Set<String>,
     ): PersistentList<FolderItem> =
         buildList(list.size + 2) {
             add(
@@ -112,7 +116,6 @@ class FoldersViewModel @Inject constructor(
                         name = it.name,
                         size = it.size,
                         thumbnail = it.thumbnail,
-                        isHidden = it.id in hiddenBuckets,
                     )
                 }
             }

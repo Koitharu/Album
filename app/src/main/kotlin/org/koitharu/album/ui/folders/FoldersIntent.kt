@@ -2,8 +2,7 @@ package org.koitharu.album.ui.folders
 
 sealed interface FoldersIntent {
 
-    data class SetIsHidden(
-        val folderId: String,
-        val isHidden: Boolean,
+    data class UpdateScale(
+        val factor: Float
     ) : FoldersIntent
 }

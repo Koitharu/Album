@@ -8,13 +8,17 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -38,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import org.koitharu.album.R
 import org.koitharu.album.ui.common.EmptyState
 import org.koitharu.album.ui.common.MviIntentHandler
+import org.koitharu.album.ui.common.OptionsMenu
 import org.koitharu.album.ui.common.SetSystemBarsColorsEffect
 import org.koitharu.album.ui.gallery.AlbumActionMode
 import org.koitharu.album.ui.gallery.Gallery
@@ -46,6 +51,7 @@ import org.koitharu.album.ui.gallery.GalleryIntent
 import org.koitharu.album.ui.gallery.GalleryIntent.CancelSelectionMode
 import org.koitharu.album.ui.gallery.GalleryIntent.ClearRecycleBin
 import org.koitharu.album.ui.gallery.GalleryIntent.OpenCamera
+import org.koitharu.album.ui.gallery.GalleryIntent.ToggleFolderIsHidden
 import org.koitharu.album.ui.gallery.galleryViewModel
 import org.koitharu.album.ui.home.LocalNavBackStack
 import org.koitharu.album.ui.home.NavDestination
@@ -102,6 +108,7 @@ fun FolderContentScreen(
                 actions = {
                     ContextMenu(
                         folder = folder,
+                        isHiddenFromAlbum = state.isFolderHidden,
                         handleIntent = viewModel,
                     )
                 },
@@ -112,7 +119,7 @@ fun FolderContentScreen(
         Box(
             modifier = Modifier.fillMaxSize(),
         ) {
-            with(sharedTransitionScope) {
+            context(sharedTransitionScope) {
                 Gallery(
                     pagingData = viewModel.gridContent,
                     state = state,
@@ -177,6 +184,7 @@ fun FolderContentScreen(
 @Composable
 private fun ContextMenu(
     folder: FolderItem,
+    isHiddenFromAlbum: Boolean,
     handleIntent: MviIntentHandler<GalleryIntent>,
 ) {
     when (folder) {
@@ -211,6 +219,36 @@ private fun ContextMenu(
                 Icon(
                     painter = painterResource(R.drawable.ic_photo_camera),
                     contentDescription = stringResource(R.string.open_camera),
+                )
+            }
+        }
+
+        is FolderItem.Bucket -> {
+            OptionsMenu { dismiss ->
+                DropdownMenuItem(
+                    text = {
+                        Column {
+                            Text(
+                                text = stringResource(R.string.hide_from_album),
+                            )
+                            Text(
+                                text = stringResource(R.string.hidden_folder_description),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    },
+                    leadingIcon = {
+                        Checkbox(
+                            checked = isHiddenFromAlbum,
+                            onCheckedChange = null,
+                        )
+                    },
+                    onClick = {
+                        dismiss()
+                        handleIntent(
+                            ToggleFolderIsHidden(folder.id)
+                        )
+                    }
                 )
             }
         }

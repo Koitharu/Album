@@ -49,6 +49,7 @@ import org.koitharu.album.ui.gallery.GalleryIntent.SelectedMediaIntent.Share
 import org.koitharu.album.ui.gallery.GalleryIntent.SelectedMediaIntent.Trash
 import org.koitharu.album.ui.gallery.GalleryIntent.SelectedMediaIntent.Unfavorite
 import org.koitharu.album.ui.gallery.GalleryIntent.SelectedMediaIntent.Unhide
+import org.koitharu.album.ui.gallery.GalleryIntent.ToggleFolderIsHidden
 import org.koitharu.album.ui.gallery.GalleryIntent.UpdateScale
 import org.koitharu.album.ui.gallery.GalleryIntent.UpdateSearchQuery
 import org.koitharu.album.util.getSelectedItems
@@ -119,6 +120,17 @@ open class GalleryViewModel @AssistedInject constructor(
                 state.update { it.copy(isRecycleBinEnabled = isRecycleBinEnabled) }
             }
         }
+        query.bucketIds.singleOrNull()?.let { folderId ->
+            viewModelScope.launch(Dispatchers.Default) {
+                settingsRepository.hiddenFolders.map { hidden ->
+                    folderId in hidden
+                }.collect { isFolderHidden ->
+                    state.update {
+                        it.copy(isFolderHidden = isFolderHidden)
+                    }
+                }
+            }
+        }
     }
 
     override fun handleIntent(intent: GalleryIntent) {
@@ -181,6 +193,13 @@ open class GalleryViewModel @AssistedInject constructor(
                     query = it.query.copy(
                         searchQuery = intent.value,
                     ),
+                )
+            }
+
+            is ToggleFolderIsHidden -> viewModelScope.launch(Dispatchers.Default) {
+                settingsRepository.setFolderIsHidden(
+                    folderId = intent.folderId,
+                    isHidden = !state.value.isFolderHidden,
                 )
             }
         }

@@ -18,13 +18,17 @@ sealed interface GalleryIntent {
 
     data class UpdateSearchQuery(
         val value: String
-    ): GalleryIntent
+    ) : GalleryIntent
 
     data object OpenCamera : GalleryIntent
 
     data object ClearRecycleBin : GalleryIntent
 
     data object CancelSelectionMode : GalleryIntent
+
+    data class ToggleFolderIsHidden(
+        val folderId: String,
+    ) : GalleryIntent
 
     enum class SelectedMediaIntent : GalleryIntent {
 
