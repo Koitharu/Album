@@ -1,6 +1,7 @@
 package org.koitharu.album.repository
 
 import android.content.Context
+import androidx.collection.ArraySet
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
@@ -12,6 +13,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.lifecycle.LifecycleCoroutineScope
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -96,6 +98,11 @@ class SettingsRepository @Inject constructor(
         prefs[Keys.showVideos, VideosAvailability.ALL]
     }.stateIn(coroutineScope + Dispatchers.Default, SharingStarted.Eagerly, VideosAvailability.ALL)
 
+    val hiddenFolders: Flow<Set<String>>
+        get() = context.dataStore.data.map { prefs ->
+            prefs[Keys.hiddenFolders].orEmpty()
+        }.distinctUntilChanged()
+
     suspend fun getVideosAvailability() = context.dataStore.data.map { prefs ->
         prefs[Keys.showVideos, VideosAvailability.ALL]
     }.first()
@@ -178,6 +185,18 @@ class SettingsRepository @Inject constructor(
         }
     }
 
+    suspend fun setFolderIsHidden(folderId: String, isHidden: Boolean) {
+        context.dataStore.edit { prefs ->
+            val data = prefs[Keys.hiddenFolders]?.toMutableSet() ?: ArraySet(1)
+            if (isHidden) {
+                data.add(folderId)
+            } else {
+                data.remove(folderId)
+            }
+            prefs[Keys.hiddenFolders] = data
+        }
+    }
+
     object Keys {
 
         val useRecycleBin = booleanPreferencesKey("recycle_bin")
@@ -193,6 +212,7 @@ class SettingsRepository @Inject constructor(
         val useExternalEditor = booleanPreferencesKey("external_editor")
         val editorColor = intPreferencesKey("editor_color")
         val editorLineThickness = intPreferencesKey("editor_line_thick")
+        val hiddenFolders = stringSetPreferencesKey("hidden_folders")
     }
 
     companion object {

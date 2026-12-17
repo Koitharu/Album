@@ -1,4 +1,4 @@
-package org.koitharu.album.ui.album
+package org.koitharu.album.ui.gallery
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -28,9 +28,7 @@ import androidx.compose.ui.unit.dp
 import org.koitharu.album.R
 import org.koitharu.album.model.MediaQuery
 import org.koitharu.album.ui.common.EmptyState
-import org.koitharu.album.ui.gallery.GalleryEffect
 import org.koitharu.album.ui.gallery.GalleryIntent.CancelSelectionMode
-import org.koitharu.album.ui.gallery.galleryViewModel
 import org.koitharu.album.ui.home.LocalNavBackStack
 import org.koitharu.album.ui.home.NavDestination
 import org.koitharu.album.util.FlowCollectEffect

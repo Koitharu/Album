@@ -88,7 +88,7 @@ open class MediaStoreRepositoryLegacyImpl(
     override suspend fun getRecycleBinSize(): Int = 0
 
     override suspend fun getFolders(): List<MediaFolder> {
-        val queryParams = queryBuilder(MediaQuery.DEFAULT)
+        val queryParams = queryBuilder(MediaQuery(includeHiddenFolders = true))
         return contentResolver.queryCompat(
             uri = MediaStore.Files.getContentUri("external"),
             projection = arrayOf(

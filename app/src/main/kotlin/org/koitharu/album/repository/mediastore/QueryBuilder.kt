@@ -2,6 +2,7 @@ package org.koitharu.album.repository.mediastore
 
 import android.provider.MediaStore.Files.FileColumns
 import dagger.Reusable
+import kotlinx.coroutines.flow.first
 import org.koitharu.album.model.MediaQuery
 import org.koitharu.album.model.MediaQuery.Companion.PATTERN_DCIM
 import org.koitharu.album.model.VideosAvailability
@@ -24,15 +25,21 @@ class QueryBuilder @Inject constructor(
 
     suspend operator fun invoke(mediaQuery: MediaQuery): QueryParams {
         val videosAvailability = settingsRepository.getVideosAvailability()
+        val excludedBuckets = if (mediaQuery.includeHiddenFolders) {
+            emptySet()
+        } else {
+            settingsRepository.hiddenFolders.first() - mediaQuery.bucketIds
+        }
         return QueryParams(
-            selection = getSelection(mediaQuery, videosAvailability),
-            selectionArgs = getSelectionArgs(mediaQuery, videosAvailability),
+            selection = getSelection(mediaQuery, videosAvailability, excludedBuckets),
+            selectionArgs = getSelectionArgs(mediaQuery, videosAvailability, excludedBuckets),
         )
     }
 
     private fun getSelection(
         mediaQuery: MediaQuery,
         videosAvailability: VideosAvailability,
+        excludedBuckets: Set<String>,
     ) = buildString {
         append("(")
         if (mediaQuery.includeImages) {
@@ -83,6 +90,21 @@ class QueryBuilder @Inject constructor(
                     buffer = this,
                     separator = ", ",
                     prefix = " IN (",
+                    postfix = ")",
+                    transform = { "?" },
+                )
+            }
+        }
+        if (excludedBuckets.isNotEmpty()) {
+            append(" AND ")
+            append(FileColumns.BUCKET_ID)
+            if (excludedBuckets.size == 1) {
+                append(" != ?")
+            } else {
+                excludedBuckets.joinTo(
+                    buffer = this,
+                    separator = ", ",
+                    prefix = " NOT IN (",
                     postfix = ")",
                     transform = { "?" },
                 )
@@ -142,6 +164,7 @@ class QueryBuilder @Inject constructor(
     private fun getSelectionArgs(
         mediaQuery: MediaQuery,
         videosAvailability: VideosAvailability,
+        excludedBuckets: Set<String>,
     ) = buildList {
         if (mediaQuery.includeImages) {
             add(FileColumns.MEDIA_TYPE_IMAGE.toString())
@@ -161,6 +184,7 @@ class QueryBuilder @Inject constructor(
             add(if (mediaQuery.isTrashed) "1" else "0")
         }
         addAll(mediaQuery.bucketIds)
+        addAll(excludedBuckets)
         if (mediaQuery.isFavorites) {
             if (Features.isNativeFavoritesSupported) {
                 add("1")

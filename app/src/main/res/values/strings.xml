@@ -125,6 +125,9 @@
     <string name="show_videos">Show videos</string>
     <string name="all">All</string>
     <string name="only_from_camera">Only from camera</string>
+    <string name="hidden_folder_description">Content of this folder will not be visible in the \"Album\" view</string>
+    <string name="hide_from_album">Hide from Album</string>
+    <string name="no_options_available">No options available</string>
     <plurals name="items">
         <item quantity="one">%d item</item>
         <item quantity="few">%d items</item>

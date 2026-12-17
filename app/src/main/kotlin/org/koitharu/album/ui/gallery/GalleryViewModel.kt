@@ -1,7 +1,5 @@
 package org.koitharu.album.ui.gallery
 
-import android.content.ContentResolver
-import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewModelScope
@@ -21,10 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
@@ -56,26 +51,22 @@ import org.koitharu.album.ui.gallery.GalleryIntent.SelectedMediaIntent.Unfavorit
 import org.koitharu.album.ui.gallery.GalleryIntent.SelectedMediaIntent.Unhide
 import org.koitharu.album.ui.gallery.GalleryIntent.UpdateScale
 import org.koitharu.album.ui.gallery.GalleryIntent.UpdateSearchQuery
-import org.koitharu.album.ui.info.BitmapAnalyzer
 import org.koitharu.album.util.getSelectedItems
 import org.koitharu.album.util.printStackTraceDebug
 import org.koitharu.album.util.runCatchingCancellable
-import org.koitharu.album.util.tickerFlow
 import org.koitharu.album.util.toggling
-import kotlin.time.Duration.Companion.seconds
 
 @HiltViewModel(assistedFactory = GalleryViewModel.Factory::class)
-class GalleryViewModel @AssistedInject constructor(
+open class GalleryViewModel @AssistedInject constructor(
     @Assisted query: MediaQuery,
     private val gallerySourceFactory: GallerySource.Factory,
     private val repository: MediaStoreRepository,
     private val settingsRepository: SettingsRepository,
     private val shellIntegrationHelper: ShellIntegrationHelper,
     private val hiddenMediaRepository: HiddenMediaRepository,
-    private val contentResolver: ContentResolver,
 ) : MviViewModel<GalleryState, GalleryIntent, GalleryEffect>(GalleryState(query)) {
 
-    private val isCommonAlbum = query == MediaQuery.DEFAULT
+    protected open val isCommonAlbum = false
 
     val pagerContent = state.map {
         it.query
@@ -118,9 +109,6 @@ class GalleryViewModel @AssistedInject constructor(
     }.cachedIn(viewModelScope + Dispatchers.Default)
 
     init {
-        if (isCommonAlbum) {
-            observeBanner()
-        }
         viewModelScope.launch(Dispatchers.Default) {
             settingsRepository.gridScale.collect { gridScale ->
                 state.update { it.copy(scale = gridScale) }
@@ -129,35 +117,6 @@ class GalleryViewModel @AssistedInject constructor(
         viewModelScope.launch(Dispatchers.Default) {
             settingsRepository.useRecycleBin.collect { isRecycleBinEnabled ->
                 state.update { it.copy(isRecycleBinEnabled = isRecycleBinEnabled) }
-            }
-        }
-    }
-
-    private fun observeBanner() {
-        viewModelScope.launch(Dispatchers.Default) {
-            settingsRepository.homeBannerSource.map {
-                it.toMediaQuery()
-            }.flatMapLatest { mediaQuery ->
-                if (mediaQuery == null) {
-                    flowOf(null)
-                } else {
-                    tickerFlow(10.seconds).mapNotNull {
-                        runCatchingCancellable {
-                            repository.getRandomMedia(mediaQuery)
-                        }.onFailure {
-                            it.printStackTraceDebug()
-                        }.getOrNull()
-                    }
-                }
-            }.mapLatest { image ->
-                image to (image?.run { isBannerDark(uri) } == true)
-            }.collect { (image, isDark) ->
-                state.update {
-                    it.copy(
-                        banner = image?.let { x -> AlbumItem.Media(x) as? AlbumItem.Image },
-                        isBannerDark = isDark,
-                    )
-                }
             }
         }
     }
@@ -252,14 +211,6 @@ class GalleryViewModel @AssistedInject constructor(
         )
     }
 
-    private suspend fun isBannerDark(image: Uri) = runCatchingCancellable {
-        contentResolver.openInputStream(image)?.use {
-            BitmapAnalyzer().isTopRegionDark(it)
-        } == true
-    }.onFailure { e ->
-        e.printStackTraceDebug()
-    }.getOrDefault(true)
-
     @AssistedFactory
     interface Factory {
 
@@ -273,7 +224,7 @@ fun galleryViewModel(query: MediaQuery): GalleryViewModel {
         viewModelStoreOwner = LocalSharedViewModelStoreOwner.current
             ?: LocalViewModelStoreOwner.current
             ?: error("No ViewModelStoreOwner was provided via LocalViewModelStoreOwner"),
-        key = query.stringKey()
+        key = query.stringKey(),
     ) {
         it.create(query)
     }

@@ -177,6 +177,7 @@ class PickerViewModel @AssistedInject constructor(
                     name = it.name,
                     size = it.size,
                     thumbnail = it.thumbnail,
+                    isHidden = false, // not used by picker
                 )
             }
         }.catch {

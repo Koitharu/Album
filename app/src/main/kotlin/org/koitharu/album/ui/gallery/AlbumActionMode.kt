@@ -1,4 +1,4 @@
-package org.koitharu.album.ui.album
+package org.koitharu.album.ui.gallery
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width

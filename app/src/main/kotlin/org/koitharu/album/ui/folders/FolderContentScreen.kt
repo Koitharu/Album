@@ -36,11 +36,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.koitharu.album.R
-import org.koitharu.album.ui.album.AlbumActionMode
-import org.koitharu.album.ui.album.Gallery
 import org.koitharu.album.ui.common.EmptyState
 import org.koitharu.album.ui.common.MviIntentHandler
 import org.koitharu.album.ui.common.SetSystemBarsColorsEffect
+import org.koitharu.album.ui.gallery.AlbumActionMode
+import org.koitharu.album.ui.gallery.Gallery
 import org.koitharu.album.ui.gallery.GalleryEffect
 import org.koitharu.album.ui.gallery.GalleryIntent
 import org.koitharu.album.ui.gallery.GalleryIntent.CancelSelectionMode
@@ -73,7 +73,8 @@ fun FolderContentScreen(
             )
 
             is GalleryEffect.ShowError -> snackbarHostState.showSnackbar(
-                message = effect.error.message ?: resources.getString(R.string.error_message_generic)
+                message = effect.error.message
+                    ?: resources.getString(R.string.error_message_generic)
             )
         }
     }

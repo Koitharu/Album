@@ -1,4 +1,4 @@
-package org.koitharu.album.ui.album
+package org.koitharu.album.ui.gallery
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable

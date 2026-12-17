@@ -32,6 +32,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
@@ -41,8 +42,7 @@ import kotlinx.serialization.serializer
 import org.koitharu.album.R
 import org.koitharu.album.model.MediaQuery
 import org.koitharu.album.ui.OptionsMenuContent
-import org.koitharu.album.ui.album.AlbumContent
-import org.koitharu.album.ui.album.HomeScreenBanner
+import org.koitharu.album.ui.album.banner.BannerViewModel
 import org.koitharu.album.ui.common.LocalDarkMode
 import org.koitharu.album.ui.common.OptionsMenu
 import org.koitharu.album.ui.common.SetSystemBarsColorsEffect
@@ -50,6 +50,8 @@ import org.koitharu.album.ui.common.SharedViewModelStoreNavEntryDecorator
 import org.koitharu.album.ui.common.rememberSharedViewModelStoreNavEntryDecorator
 import org.koitharu.album.ui.folders.FolderContentScreen
 import org.koitharu.album.ui.folders.FoldersContent
+import org.koitharu.album.ui.gallery.AlbumContent
+import org.koitharu.album.ui.gallery.HomeScreenBanner
 import org.koitharu.album.ui.gallery.galleryViewModel
 import org.koitharu.album.ui.home.NavDestination.HomeTab
 import org.koitharu.album.ui.search.SearchScreen
@@ -164,7 +166,9 @@ fun HomeNavContent(
             )
         }
     ) {
-        val banner = state.banner
+        val bannerViewModel = hiltViewModel<BannerViewModel>()
+        val bannerState by bannerViewModel.collectState()
+        val (banner, isBannerDark) = bannerState
         val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
         var headerOffset by remember { mutableStateOf(0.dp) }
         val gridState = rememberLazyGridState()
@@ -196,7 +200,7 @@ fun HomeNavContent(
                                         ),
                                         tooltip = stringResource(R.string.search),
                                         colors = IconButtonDefaults.iconButtonColors(
-                                            contentColor = if (state.isBannerDark) {
+                                            contentColor = if (isBannerDark) {
                                                 Color.White
                                             } else {
                                                 Color.Black
@@ -212,7 +216,7 @@ fun HomeNavContent(
                                         )
                                     }
                                     OptionsMenu(
-                                        iconColor = if (state.isBannerDark) {
+                                        iconColor = if (isBannerDark) {
                                             Color.White
                                         } else {
                                             Color.Black
@@ -276,7 +280,7 @@ fun HomeNavContent(
         }
         SetSystemBarsColorsEffect(
             isLightStatusBar = !if (selectedTab == HomeTab.Album && banner != null) {
-                state.isBannerDark
+                isBannerDark
             } else {
                 LocalDarkMode.current
             },

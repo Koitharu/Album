@@ -31,12 +31,14 @@ class FoldersViewModel @Inject constructor(
                 repository.observeFavoritesSize(),
                 hiddenMediaRepository.observeHiddenCount(),
                 settingsRepository.showAllDCIMFolders,
-            ) { list, favoritesCount, hiddenCount, showDCIM ->
+                settingsRepository.hiddenFolders,
+            ) { list, favoritesCount, hiddenCount, showDCIM, hidden ->
                 mapFolders(
                     list = list,
                     favoritesCount = favoritesCount,
                     hiddenCount = hiddenCount,
                     showDCIMFolders = showDCIM,
+                    hiddenBuckets = hidden,
                 )
             }.catch { e ->
                 state.update {
@@ -51,7 +53,14 @@ class FoldersViewModel @Inject constructor(
     }
 
     override fun handleIntent(intent: FoldersIntent) {
-
+        when (intent) {
+            is FoldersIntent.SetIsHidden -> viewModelScope.launch(Dispatchers.Default) {
+                settingsRepository.setFolderIsHidden(
+                    folderId = intent.folderId,
+                    isHidden = intent.isHidden,
+                )
+            }
+        }
     }
 
     private suspend fun mapFolders(
@@ -59,6 +68,7 @@ class FoldersViewModel @Inject constructor(
         favoritesCount: Int,
         hiddenCount: Int,
         showDCIMFolders: Boolean,
+        hiddenBuckets: Set<String>,
     ): PersistentList<FolderItem> =
         buildList(list.size + 2) {
             add(
@@ -102,6 +112,7 @@ class FoldersViewModel @Inject constructor(
                         name = it.name,
                         size = it.size,
                         thumbnail = it.thumbnail,
+                        isHidden = it.id in hiddenBuckets,
                     )
                 }
             }

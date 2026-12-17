@@ -2,10 +2,7 @@ package org.koitharu.album.repository.pagingsource
 
 import android.content.ContentResolver
 import android.content.ContentUris
-import android.database.ContentObserver
 import android.net.Uri
-import android.os.Handler
-import android.os.Looper
 import android.provider.MediaStore
 import android.provider.MediaStore.Files.FileColumns
 import androidx.core.database.getStringOrNull
@@ -19,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -29,6 +27,7 @@ import org.koitharu.album.repository.LegacyFavoritesRepository
 import org.koitharu.album.repository.OrderDirection.DESC
 import org.koitharu.album.repository.SettingsRepository
 import org.koitharu.album.repository.mediastore.QueryBuilder
+import org.koitharu.album.repository.observeChanges
 import org.koitharu.album.repository.queryCompat
 import org.koitharu.album.util.getOrDefault
 import org.koitharu.album.util.suspendLazy
@@ -73,21 +72,17 @@ class GallerySource @AssistedInject constructor(
     }
 
     init {
-        val contentObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean) {
-                super.onChange(selfChange)
-                this@GallerySource.invalidate()
-            }
-        }
-        contentResolver.registerContentObserver(queryUri, true, contentObserver)
-        registerInvalidatedCallback {
-            contentResolver.unregisterContentObserver(contentObserver)
-        }
         registerInvalidatedCallback {
             sourceScope.cancel()
         }
         sourceScope.launch {
-            settingsRepository.showVideos
+            combine(
+                contentResolver.observeChanges(queryUri, kickstart = true),
+                settingsRepository.showVideos,
+                settingsRepository.hiddenFolders,
+            ) {
+                Any()
+            }
                 .drop(1)
                 .collect {
                     invalidate()

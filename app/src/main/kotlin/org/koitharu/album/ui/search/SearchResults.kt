@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import org.koitharu.album.model.MediaQuery
-import org.koitharu.album.ui.album.Gallery
+import org.koitharu.album.ui.gallery.Gallery
 import org.koitharu.album.ui.gallery.GalleryEffect
 import org.koitharu.album.ui.gallery.galleryViewModel
 import org.koitharu.album.ui.home.LocalNavBackStack

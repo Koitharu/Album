@@ -1,5 +1,6 @@
-package org.koitharu.album.ui.album
+package org.koitharu.album.ui.gallery
 
+import android.R
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.tween
@@ -109,7 +110,7 @@ private fun ImageBanner(
             }
             .then(modifier),
     ) {
-        val transitionDuration = integerResource(android.R.integer.config_longAnimTime)
+        val transitionDuration = integerResource(R.integer.config_longAnimTime)
         Crossfade(
             modifier = Modifier
                 .clickable(

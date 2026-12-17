@@ -1,4 +1,4 @@
-package org.koitharu.album.ui.album
+package org.koitharu.album.ui.gallery
 
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.animateFloatAsState
@@ -54,10 +54,8 @@ import org.koitharu.album.model.format
 import org.koitharu.album.ui.common.AlbumItem
 import org.koitharu.album.ui.common.ErrorImageFactory
 import org.koitharu.album.ui.common.MviIntentHandler
-import org.koitharu.album.ui.gallery.GalleryIntent
 import org.koitharu.album.ui.gallery.GalleryIntent.HandleClick
 import org.koitharu.album.ui.gallery.GalleryIntent.HandleLongClick
-import org.koitharu.album.ui.gallery.GalleryState
 import org.koitharu.album.util.ifThen
 import org.koitharu.album.util.isLoadFinished
 import org.koitharu.album.util.toTitleCase

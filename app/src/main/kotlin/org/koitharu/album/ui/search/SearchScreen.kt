@@ -23,9 +23,9 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import org.koitharu.album.R
 import org.koitharu.album.model.MediaQuery
-import org.koitharu.album.ui.album.AlbumActionMode
-import org.koitharu.album.ui.album.Gallery
 import org.koitharu.album.ui.common.SetSystemBarsColorsEffect
+import org.koitharu.album.ui.gallery.AlbumActionMode
+import org.koitharu.album.ui.gallery.Gallery
 import org.koitharu.album.ui.gallery.GalleryEffect
 import org.koitharu.album.ui.gallery.GalleryIntent.CancelSelectionMode
 import org.koitharu.album.ui.gallery.GalleryIntent.UpdateSearchQuery
@@ -54,7 +54,8 @@ fun SearchScreen(
             )
 
             is GalleryEffect.ShowError -> snackbarHostState.showSnackbar(
-                message = effect.error.message ?: resources.getString(R.string.error_message_generic)
+                message = effect.error.message
+                    ?: resources.getString(R.string.error_message_generic)
             )
         }
     }

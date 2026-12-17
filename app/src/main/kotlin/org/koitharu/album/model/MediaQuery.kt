@@ -19,6 +19,7 @@ data class MediaQuery(
     val isTrashed: Boolean = false,
     @Serializable(with = ImmutableSetSerializer::class)
     val bucketIds: ImmutableSet<String> = persistentSetOf(),
+    val includeHiddenFolders: Boolean = false,
     val isFavorites: Boolean = false,
     val isHidden: Boolean = false,
     val dateRange: LongRange? = null,
@@ -35,6 +36,7 @@ data class MediaQuery(
             joiner.add(it)
         }
         joiner.add(isFavorites.toString())
+        joiner.add(includeHiddenFolders.toString())
         joiner.add(isHidden.toString())
         joiner.add(dateRange.toString())
         joiner.add((searchQuery != null).toString())
