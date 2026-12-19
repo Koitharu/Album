@@ -16,6 +16,7 @@ import org.koitharu.album.repository.HiddenMediaRepository
 import org.koitharu.album.repository.SettingsRepository
 import org.koitharu.album.repository.mediastore.MediaStoreRepository
 import org.koitharu.album.ui.common.MviViewModel
+import org.koitharu.album.ui.folders.FoldersIntent.HideScaleTip
 import org.koitharu.album.ui.folders.FoldersIntent.UpdateScale
 import javax.inject.Inject
 
@@ -30,6 +31,11 @@ class FoldersViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.Default) {
             settingsRepository.foldersScale.collect { foldersScale ->
                 state.update { it.copy(scale = foldersScale) }
+            }
+        }
+        viewModelScope.launch(Dispatchers.Default) {
+            settingsRepository.isScaleTipVisible.collect { tipVisible ->
+                state.update { it.copy(isScaleTipVisible = tipVisible) }
             }
         }
         viewModelScope.launch(Dispatchers.Default) {
@@ -64,6 +70,10 @@ class FoldersViewModel @Inject constructor(
                     it.copy(scale = (it.scale * intent.factor).coerceIn(1f, 5f))
                 }.scale
                 settingsRepository.setFoldersScale(newScale)
+            }
+
+            HideScaleTip -> viewModelScope.launch(Dispatchers.Default) {
+                settingsRepository.hideScaleTip()
             }
         }
     }

@@ -108,6 +108,11 @@ class SettingsRepository @Inject constructor(
             prefs[Keys.hiddenFolders].orEmpty()
         }.distinctUntilChanged()
 
+    val isScaleTipVisible: Flow<Boolean>
+        get() = context.dataStore.data.map { prefs ->
+            prefs[Keys.scaleTipVisible] ?: true
+        }.distinctUntilChanged()
+
     suspend fun getVideosAvailability() = context.dataStore.data.map { prefs ->
         prefs[Keys.showVideos, VideosAvailability.ALL]
     }.first()
@@ -208,6 +213,12 @@ class SettingsRepository @Inject constructor(
         }
     }
 
+    suspend fun hideScaleTip() {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.scaleTipVisible] = false
+        }
+    }
+
     object Keys {
 
         val useRecycleBin = booleanPreferencesKey("recycle_bin")
@@ -225,6 +236,7 @@ class SettingsRepository @Inject constructor(
         val editorColor = intPreferencesKey("editor_color")
         val editorLineThickness = intPreferencesKey("editor_line_thick")
         val hiddenFolders = stringSetPreferencesKey("hidden_folders")
+        val scaleTipVisible = booleanPreferencesKey("scale_tip")
     }
 
     companion object {

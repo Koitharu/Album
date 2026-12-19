@@ -3,6 +3,7 @@ package org.koitharu.album.ui.folders
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -35,10 +37,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import org.koitharu.album.R
+import org.koitharu.album.ui.folders.FoldersIntent.HideScaleTip
 import org.koitharu.album.ui.folders.FoldersIntent.UpdateScale
 import org.koitharu.album.ui.gallery.handleZoomGesture
 import org.koitharu.album.ui.home.LocalNavBackStack
 import org.koitharu.album.ui.home.NavDestination
+import org.koitharu.album.util.IconButtonWithTooltip
 import kotlin.math.roundToInt
 
 @Composable
@@ -66,7 +70,7 @@ fun FoldersContent(
                 if (item is FolderItem.Bucket) {
                     GridItemSpan(1)
                 } else {
-                    GridItemSpan(maxCurrentLineSpan)
+                    GridItemSpan(maxLineSpan)
                 }
             },
             contentType = { item ->
@@ -112,6 +116,8 @@ fun FoldersContent(
         state.error?.let { error ->
             item(
                 key = "error",
+                contentType = "error",
+                span = { GridItemSpan(maxLineSpan) },
             ) {
                 Text(
                     modifier = Modifier.padding(12.dp),
@@ -120,11 +126,22 @@ fun FoldersContent(
                 )
             }
         }
+        if (state.isScaleTipVisible) {
+            item(
+                key = "scale_tip",
+                contentType = "scale_tip",
+                span = { GridItemSpan(maxLineSpan) },
+            ) {
+                ScaleTip {
+                    viewModel.handleIntent(HideScaleTip)
+                }
+            }
+        }
     }
 }
 
 @Composable
-fun FolderCell(
+private fun FolderCell(
     modifier: Modifier,
     folder: FolderItem,
     onClick: () -> Unit,
@@ -188,7 +205,7 @@ fun FolderCell(
 }
 
 @Composable
-fun FolderRow(
+private fun FolderRow(
     modifier: Modifier,
     folder: FolderItem,
     onClick: () -> Unit,
@@ -248,5 +265,37 @@ fun FolderRow(
                 style = MaterialTheme.typography.bodySmall,
             )
         }
+    }
+}
+
+@Composable
+private fun ScaleTip(
+    onCloseClick: () -> Unit,
+) = Row(
+    modifier = Modifier.padding(
+        horizontal = 12.dp,
+        vertical = 8.dp,
+    ),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+) {
+    Icon(
+        painter = painterResource(R.drawable.ic_gesture_pinch),
+        contentDescription = null,
+    )
+    Text(
+        modifier = Modifier.weight(1f),
+        text = stringResource(R.string.scale_gesture_tip),
+        style = MaterialTheme.typography.bodyMedium,
+    )
+    IconButtonWithTooltip(
+        onClick = onCloseClick,
+        tooltip = stringResource(R.string.close),
+        tooltipAnchorPosition = TooltipAnchorPosition.Start,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_close),
+            contentDescription = stringResource(R.string.close),
+        )
     }
 }
