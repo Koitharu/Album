@@ -34,11 +34,6 @@ class FoldersViewModel @Inject constructor(
             }
         }
         viewModelScope.launch(Dispatchers.Default) {
-            settingsRepository.isScaleTipVisible.collect { tipVisible ->
-                state.update { it.copy(isScaleTipVisible = tipVisible) }
-            }
-        }
-        viewModelScope.launch(Dispatchers.Default) {
             combine(
                 repository.observeFolders(),
                 repository.observeFavoritesSize(),
@@ -55,9 +50,16 @@ class FoldersViewModel @Inject constructor(
                 state.update {
                     it.copy(error = e)
                 }
-            }.collect { folders ->
+            }.combine(
+                settingsRepository.isScaleTipVisible,
+                ::Pair
+            ).collect { (folders, showTip) ->
                 state.update {
-                    it.copy(items = folders, error = null)
+                    it.copy(
+                        items = folders,
+                        error = null,
+                        isScaleTipVisible = showTip,
+                    )
                 }
             }
         }
