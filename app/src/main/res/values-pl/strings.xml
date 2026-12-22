@@ -125,6 +125,10 @@
     <string name="show_videos">Pokaż filmy</string>
     <string name="all">Wszystkie</string>
     <string name="only_from_camera">Tylko z aparatu</string>
+    <string name="hidden_folder_description">Zawartość tego folderu nie będzie widoczna w widoku „Album”</string>
+    <string name="hide_from_album">Ukryj w widoku Album</string>
+    <string name="no_options_available">Brak dostępnych opcji</string>
+    <string name="scale_gesture_tip">Użyj gestu rozsuwania lub zsuwania dwoma palcami, aby zmienić rozmiar siatki</string>
     <plurals name="items">
         <item quantity="one">%d element</item>
         <item quantity="few">%d elementy</item>
